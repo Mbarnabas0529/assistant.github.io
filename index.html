@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Robot Asszisztens</title>
+
+  <!-- Spline viewer -->
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.6/build/spline-viewer.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #151821;
+      --text: #e6e6e9;
+      --muted: #9aa0a6;
+      --border: #222632;
+      --accent: #ff2e88;
+      --radius: 12px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: system-ui, sans-serif;
+      color: var(--text);
+    }
+
+    /* 3D viewer teljes nézet */
+    spline-viewer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Asszisztens panel */
+    .assistant {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 320px;
+      max-width: calc(100vw - 40px);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .assistant__header {
+      background: var(--accent);
+      color: white;
+      padding: 12px;
+      font-weight: bold;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .assistant__body {
+      padding: 12px;
+      height: 200px;
+      overflow-y: auto;
+      background: #10131a;
+      font-size: 14px;
+    }
+
+    .msg {
+      display: inline-block;
+      margin: 6px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .msg--bot {
+      background: #1b222c;
+      color: var(--text);
+      align-self: flex-start;
+    }
+    .msg--user {
+      background: #223045;
+      color: var(--text);
+      align-self: flex-end;
+    }
+
+    .assistant__input {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: #141a22;
+    }
+    .assistant__field {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0f14;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .assistant__send {
+      padding: 10px 14px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .assistant__send:hover {
+      background: #ff5fa3;
+    }
+
+    /* Telefonos nézet */
+    @media (max-width: 600px) {
+      .assistant {
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 50%;
+        border-radius: 0;
+      }
+      .assistant__body {
+        height: calc(100% - 100px);
+      }
+      .assistant__header {
+        font-size: 16px;
+      }
+      .assistant__field,
+      .assistant__send {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Spline jelenet -->
+  <spline-viewer url="https://prod.spline.design/7wZFOtfN62W43Z8B/scene.splinecode"></spline-viewer>
+
+  <!-- Asszisztens panel -->
+  <div class="assistant">
+    <div class="assistant__header">Robot Asszisztens</div>
+    <div id="assistantBody" class="assistant__body">
+      <div class="msg msg--bot">Szia! Miben segíthetek?</div>
+    </div>
+    <div class="assistant__input">
+      <input id="assistantInput" class="assistant__field" type="text" placeholder="Írd be a kérdésed..." />
+      <button id="assistantSend" class="assistant__send">Küldés</button>
+    </div>
+  </div>
+
+  <script>
+    const bodyEl = document.getElementById('assistantBody');
+    const inputEl = document.getElementById('assistantInput');
+    const sendEl = document.getElementById('assistantSend');
+
+    function addMessage(text, from = 'user') {
+      const div = document.createElement('div');
+      div.className = `msg ${from === 'user' ? 'msg--user' : 'msg--bot'}`;
+      div.innerHTML = text;
+      bodyEl.appendChild(div);
+      bodyEl.scrollTop = bodyEl.scrollHeight;
+    }
+
+    function botReply(userText) {
+      const normalized = (userText || '').trim().toLowerCase();
+      let reply = "Nem biztos, hogy értem. Próbáld meg az alábiakat:<br>• Kapcsolat<br>• Community<br>• Szia<br>• Támogatás <br>• python";
+
+      if (!normalized) {
+        reply = "Írj be egy kérdést, és segítek!";
+      }
+      else if (normalized.includes('kapcsolat')) {
+        reply = "Elérhetőségeim:<br>📧 Email: barnabasmitro@gmail.com<br>📱 Facebook: Mitró Barnabás<br>📷 Instagram: mbarnabas0529";
+    }
+      else if (normalized.includes('community')) {
+        reply = "Csatlakozz a közösséghez itt: 👉 <a href='https://discord.gg/b6CXMWUm9d' target='_blank'>Discord szerverem</a>";
+      }
+      else if (normalized.includes('szia') || normalized.includes('hello')) {
+        reply = "Szia! Örülök, hogy itt vagy. Miben segíthetek?";
+      }
+      else if (normalized.includes('támogatás')) {
+        reply = "Itt tudod támogatni a munkámat: 👉 <a href='https://www.patreon.com/ZenoHUN' target='_blank'>Patreon oldal</a>";
+      }
+      else if (normalized.includes('67')) {
+        reply = "Kérlek tesó hagyd már abba.";
+      }
+      else if (normalized.includes('python')) {
+        reply = "Python egy nagyszerű programozási nyelv! Ha szeretnél többet megtudni róla, nézd meg a segédletem az alábbi linken: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Python Learning</a>";
+      }
+    else if (normalized.includes('javascript')) {
+      reply = "JavaScript a web fejlesztés nyelve! 🚀 Interaktív weboldalakat hozhatsz létre vele. Ha szeretnél tanulni, nézd meg a segédletem: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>JavaScript Learning</a>";
+    }
+    else if (normalized.includes('css')) {
+      reply = "CSS a weboldalak stílusának megadására szolgál! 🎨 Használj CSS-t a dizájn testreszabásához. További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>CSS Learning</a>";
+    }
+    else if (normalized.includes('html')) {
+      reply = "HTML a weboldalak alapvető szerkezete! 📄 Tanuld meg, hogyan építsd fel a weboldalaidat HTML segítségével. További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>HTML Learning</a>";
+    }
+    else if (normalized.includes('sql')) {
+      reply = "SQL az adatbázisok kezelésére szolgáló nyelv! 📊 Használj SQL-t az adatok lekérdezésére és kezelésére. További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>SQL Learning</a>";
+    }
+    else if (normalized.includes('apache2')) {
+      reply = "Apache2 egy népszerű webszerver! 🌐 Használj Apache2-t weboldalaid hosztolásához. További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Apache2 Learning</a>";
+    }
+    else if (normalized.includes('ssh')) {
+      reply = "SSH egy biztonságos távoli elérési protokoll! 🔒 Használj SSH-t a távoli szerverekhez való csatlakozáshoz. További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>SSH Learning</a>";
+    }
+    else if (normalized.includes('chmod')) {
+      reply = "A chmod parancs a fájlok jogosultságainak módosítására szolgál! 🔑 További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Chmod Learning</a>";
+    }
+    else if (normalized.includes('samba')) {
+      reply = "Samba egy nyílt forráskódú szoftver a fájlmegosztáshoz! 📁 További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Samba Learning</a>";
+    }
+    else if (normalized.includes('netstat')) {
+      reply = "A netstat parancs a hálózati kapcsolatok megjelenítésére szolgál! 🌐 További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Netstat Learning</a>";
+    }
+    else if (normalized.includes('telepitofileok')) {
+      reply = "A telepítési fájlok segítenek a szoftverek telepítésében! 📦 További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Telepítési fájlok Learning</a>";
+    }
+    else if (normalized.includes('bash')) {
+      reply = "Bash egy parancssori nyelv Linux alatt! 🐚 További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Bash Learning</a>";
+    }
+    else if (normalized.includes('curl')) {
+      reply = "Curl egy parancssori eszköz URL-ek lekérdezésére! 📡 További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Curl Learning</a>";
+    }
+    else if (normalized.includes('java')) {
+      reply = "Java egy népszerű programozási nyelv! ☕ További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Java Learning</a>";
+    }
+    else if (normalized.includes('markdown')) {
+      reply = "Markdown egy egyszerű szövegformázási nyelv! 📝 További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Markdown Learning</a>";
+    }
+    else if (normalized.includes('arch linux')) {
+      reply = "Arch Linux egy minimalista Linux disztribúció! 🖥️ További információ: 👉 <a href='https://mbarnabas0529.github.io/Cheatsheet.github.io' target='_blank'>Arch Linux Learning</a>";
+    }
+    else if (normalized.includes('opciók') || normalized.includes('Opciók')) {
+      reply = "Jelenleg kereshető kulcsszavak:<br>• Kapcsolat<br>• Community<br>• Szia<br>• Támogatás<br>• python<br>• javascript<br>• css<br>• html<br>• sql<br>• apache2<br>• ssh<br>• chmod<br>• samba<br>• netstat<br>• telepitofileok<br>• bash<br>• curl<br>• java<br>• markdown<br>• arch linux";
+    }
+
+      addMessage(reply, 'bot');
+    }
+
+    function handleSend() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      addMessage(text, 'user');
+      inputEl.value = '';
+      setTimeout(() => botReply(text), 400);
+    }
+
+    sendEl.addEventListener('click', handleSend);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSend();
+    });
+  </script>
+</body>
+</html>
